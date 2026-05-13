@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDF-II C++ Crash Course — Exam Tomorrow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --green: #22d3a0;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #2d2d45;
+    --code-bg: #111118;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 50%, #0a0a1a 100%);
+    padding: 60px 40px 50px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(124,58,237,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(34,211,160,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; position: relative; }
+  .badge {
+    display: inline-block;
+    background: rgba(124,58,237,0.2);
+    border: 1px solid rgba(124,58,237,0.5);
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 600px; }
+  .hero-stats {
+    display: flex; gap: 28px; margin-top: 30px; flex-wrap: wrap;
+  }
+  .stat {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Space Mono', monospace; font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* NAV */
+  .nav-bar {
+    background: rgba(18,18,26,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 600;
+    padding: 16px 18px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .card h2 {
+    font-size: 1.25rem; font-weight: 700; color: #fff;
+  }
+  .card h3 {
+    font-size: 1rem; font-weight: 700; color: var(--accent2);
+    margin: 18px 0 8px;
+  }
+  .card p { color: var(--muted); margin-bottom: 10px; font-size: 0.93rem; }
+  .card ul { padding-left: 20px; color: var(--muted); font-size: 0.93rem; }
+  .card ul li { margin-bottom: 5px; }
+
+  /* CODE BLOCKS */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #cdd6f4;
+    position: relative;
+  }
+  .kw { color: #cba6f7; }   /* keywords */
+  .ty { color: #89b4fa; }   /* types */
+  .fn { color: #a6e3a1; }   /* functions */
+  .st { color: #a6e3a1; }   /* strings */
+  .cm { color: #585b70; }   /* comments */
+  .num { color: #fab387; }  /* numbers */
+  .op { color: #89dceb; }   /* operators */
+  .out { color: #a6e3a1; }  /* output */
+
+  /* ANSWER BOXES */
+  .answer-box {
+    background: rgba(34,211,160,0.07);
+    border: 1px solid rgba(34,211,160,0.3);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .answer-box .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    color: var(--green); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .answer-box p { color: var(--text); margin-bottom: 0; font-size: 0.9rem; }
+
+  .error-box {
+    background: rgba(248,113,113,0.07);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .error-box .label { color: var(--red); }
+
+  .warn-box {
+    background: rgba(251,191,36,0.07);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .warn-box .label { color: var(--yellow); }
+
+  /* Q&A ACCORDION */
+  .qa-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .qa-q {
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px;
+    font-weight: 600; font-size: 0.92rem;
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .qa-q:hover { background: rgba(124,58,237,0.1); }
+  .qa-q .q-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; color: var(--accent2);
+    background: rgba(124,58,237,0.15);
+    padding: 3px 8px; border-radius: 4px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .qa-q .chevron {
+    flex-shrink: 0; color: var(--muted);
+    transition: transform 0.3s; font-size: 1rem;
+  }
+  .qa-q.open .chevron { transform: rotate(180deg); }
+  .qa-a {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem; color: var(--muted);
+  }
+  .qa-a.open { display: block; }
+  .qa-a p { margin-top: 14px; }
+
+  /* TOPIC TAG */
+  .topic-tag {
+    display: inline-block;
+    background: rgba(96,165,250,0.1);
+    border: 1px solid rgba(96,165,250,0.3);
+    color: var(--blue);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem; padding: 2px 8px;
+    border-radius: 4px; margin: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 14px 0; }
+  th { background: rgba(124,58,237,0.15); color: var(--accent2); padding: 10px 14px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+  td { padding: 9px 14px; border: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  tr:hover td { background: rgba(124,58,237,0.05); }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-size: 1.6rem; font-weight: 800;
+    color: #fff; margin-bottom: 6px;
+  }
+  .sec-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+  /* HIGHLIGHT */
+  .hl { color: var(--accent2); font-weight: 600; }
+  .hl-green { color: var(--green); font-weight: 600; }
+  .hl-red { color: var(--red); font-weight: 600; }
+  .hl-yellow { color: var(--yellow); font-weight: 600; }
+
+  /* KEY CONCEPT BOX */
+  .concept {
+    border-left: 3px solid var(--accent2);
+    padding: 12px 16px;
+    background: rgba(124,58,237,0.05);
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-size: 0.9rem;
+  }
+
+  /* SEPARATOR */
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* QUICK REF PILL */
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 12px;
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    color: var(--text); margin: 4px;
+  }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* SCROLL TO TOP */
+  .back-top {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    transition: transform 0.2s;
+  }
+  .back-top:hover { transform: translateY(-3px); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="badge">⚡ SDF-II · 15B11CI211 · Exam Crash Course</div>
+    <h1>C++ in One Night<br>Complete Study Guide</h1>
+    <p>Every concept from lectures 1–42, all tutorial questions solved, and PYQ answers — built from your actual course material.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-dot" style="background:var(--green)"></span>13 Tutorial Sheets</div>
+      <div class="stat"><span class="stat-dot" style="background:var(--blue)"></span>42 Lectures Covered</div>
+      <div class="stat"><span class="stat-dot" style="background:var(--yellow)"></span>All Solutions Included</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="show('oop')">01 · OOP Basics</button>
+    <button class="nav-btn" onclick="show('memory')">02 · Memory & Pointers</button>
+    <button class="nav-btn" onclick="show('classes')">03 · Classes & Objects</button>
+    <button class="nav-btn" onclick="show('constructors')">04 · Constructors</button>
+    <button class="nav-btn" onclick="show('inheritance')">05 · Inheritance</button>
+    <button class="nav-btn" onclick="show('virtual')">06 · Virtual Functions</button>
+    <button class="nav-btn" onclick="show('overload')">07 · Overloading</button>
+    <button class="nav-btn" onclick="show('templates')">08 · Templates</button>
+    <button class="nav-btn" onclick="show('tutorials')">09 · Tutorial Solutions</button>
+    <button class="nav-btn" onclick="show('pyq')">10 · PYQ Answers</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════ SECTION 1: OOP -->
+<div class="section active" id="oop">
+  <div class="sec-title">OOP Fundamentals</div>
+  <div class="sec-sub">The 5 pillars of Object-Oriented Programming in C++</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🏛️</div>
+      <h2>5 Pillars of OOP</h2>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3>1. Encapsulation</h3>
+        <p>Binds data + functions together. Only encapsulated functions can access the data. Provides <span class="hl">data hiding</span>.</p>
+        <h3>2. Data Abstraction</h3>
+        <p>Shows only relevant info, hides implementation details. Classes implement abstraction = Abstract Data Types (ADT).</p>
+        <h3>3. Inheritance</h3>
+        <p>A child class inherits properties of a parent class. Enhances <span class="hl">code reusability</span>. Private members are NOT inherited.</p>
+      </div>
+      <div>
+        <h3>4. Polymorphism</h3>
+        <p>Same function name, different behavior based on object. Implemented via function overloading (compile-time) and virtual functions (runtime).</p>
+        <h3>5. Data Hiding</h3>
+        <p>Restricts access to internal data using <code>private</code> and <code>protected</code> access specifiers. Objects interact only via public interface.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">⚖️</div>
+      <h2>C vs C++ — Quick Comparison</h2>
+    </div>
+    <table>
+      <tr><th>Aspect</th><th>C (Procedural)</th><th>C++ (OOP)</th></tr>
+      <tr><td>Basic Unit</td><td>Function</td><td>Class</td></tr>
+      <tr><td>Focus</td><td>Functions over data</td><td>Data over functions</td></tr>
+      <tr><td>Data Hiding</td><td>Not supported</td><td>Supported (private/protected)</td></tr>
+      <tr><td>Access Specifiers</td><td>None</td><td>public, private, protected</td></tr>
+      <tr><td>Polymorphism</td><td>Not supported</td><td>Supported</td></tr>
+      <tr><td>Exception Handling</td><td>Not supported</td><td>Supported (try/catch)</td></tr>
+    </table>
+    <div class="concept">C++ was invented by <strong>Bjarne Stroustrup</strong> in <strong>1979</strong> at Bell Labs, NJ. Commercially released in <strong>1985</strong>.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 2: MEMORY & POINTERS -->
+<div class="section" id="memory">
+  <div class="sec-title">Dynamic Memory & Pointers</div>
+  <div class="sec-sub">Lecture 3 & 4 — new/delete, malloc/free, pointer arithmetic</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">💾</div><h2>Static vs Dynamic Memory</h2></div>
+    <table>
+      <tr><th>Aspect</th><th>Static (Stack)</th><th>Dynamic (Heap)</th></tr>
+      <tr><td>When allocated</td><td>Compile time</td><td>Runtime</td></tr>
+      <tr><td>Managed by</td><td>Compiler</td><td>Programmer</td></tr>
+      <tr><td>Size</td><td>Fixed at compile time</td><td>Can vary at runtime</td></tr>
+      <tr><td>Operator</td><td>Automatic (variables)</td><td><code>new</code> / <code>delete</code></td></tr>
+      <tr><td>Lifetime</td><td>Block scope</td><td>Until <code>delete</code> called</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🆕</div><h2>new vs malloc</h2></div>
+    <div class="answer-box">
+      <div class="label">✅ KEY EXAM ANSWER — Tutorial Q1 Answer: (d) All 1, 2 & 3</div>
+      <p>1) <code>new</code> is an <strong>operator</strong>, <code>malloc</code> is a <strong>function</strong><br>
+         2) <code>new</code> <strong>calls constructor</strong>, <code>malloc</code> doesn't<br>
+         3) <code>new</code> returns appropriate pointer type; <code>malloc</code> returns <code>void*</code> and needs typecast<br>
+         Bonus: <code>delete</code> calls <strong>destructor</strong>, <code>free()</code> does NOT</p>
+    </div>
+    <pre><span class="cm">// Single variable</span>
+<span class="kw">int</span> *ptr = <span class="kw">new</span> <span class="ty">int</span>;        <span class="cm">// allocate</span>
+*ptr = <span class="num">42</span>;
+<span class="kw">delete</span> ptr;                 <span class="cm">// free</span>
+
+<span class="cm">// Array</span>
+<span class="kw">int</span> *arr = <span class="kw">new</span> <span class="ty">int</span>[<span class="num">10</span>];     <span class="cm">// allocate array</span>
+<span class="kw">delete</span>[] arr;               <span class="cm">// free array (use []!)</span>
+
+<span class="cm">// If allocation fails: returns NULL (with nothrow) or throws bad_alloc</span>
+<span class="kw">int</span> *p = <span class="kw">new</span>(<span class="st">nothrow</span>) <span class="ty">int</span>[<span class="num">1000000</span>];
+<span class="kw">if</span>(p == <span class="kw">NULL</span>) <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Allocation failed"</span>;</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🔢</div><h2>Pointer Arithmetic</h2></div>
+    <div class="concept">When you do <code>ptr++</code>, the pointer moves by <strong>sizeof(data_type)</strong> bytes, NOT by 1 byte.</div>
+    <pre><span class="kw">int</span> *ptr;  <span class="cm">// ptr at address 1000 (32-bit int = 4 bytes)</span>
+ptr++;     <span class="cm">// ptr is now at 1004, not 1001!</span>
+ptr--;     <span class="cm">// ptr is back at 1000</span>
+ptr + <span class="num">3</span>;  <span class="cm">// address: 1000 + 3*4 = 1012</span>
+
+<span class="cm">// Subtraction gives number of ELEMENTS between pointers:</span>
+<span class="kw">int</span> arr[<span class="num">5</span>] = {<span class="num">10</span>,<span class="num">20</span>,<span class="num">30</span>,<span class="num">40</span>,<span class="num">50</span>};
+<span class="kw">int</span> *p1 = &amp;arr[<span class="num">1</span>], *p2 = &amp;arr[<span class="num">4</span>];
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> p2 - p1;  <span class="cm">// outputs: 3 (elements, not bytes)</span>
+
+<span class="cm">// Array name = pointer to first element</span>
+arr[<span class="num">2</span>]  <span class="op">==</span>  *(arr + <span class="num">2</span>)  <span class="cm">// same thing!</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🎯</div><h2>Tutorial Q Solutions — Pointers</h2></div>
+
+    <h3>Q3 Output: (Tutorial 2)</h3>
+    <pre><span class="kw">int</span> a = <span class="num">32</span>, *ptr = &amp;a;
+<span class="kw">char</span> ch = <span class="st">'A'</span>, &amp;cho = ch;  <span class="cm">// cho is a REFERENCE to ch</span>
+
+cho += a;     <span class="cm">// ch = 'A'(65) + 32 = 97 = 'a'</span>
+*ptr += ch;   <span class="cm">// a = 32 + 97 = 129</span>
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">", "</span> <span class="op">&lt;&lt;</span> ch;</pre>
+    <div class="answer-box"><div class="label">Output</div><p><code>129, a</code></p></div>
+
+    <h3>Q4 Output — Bad Memory Reference?</h3>
+    <pre><span class="kw">int</span> a = <span class="num">32</span>, *ptr = &amp;a;
+<span class="kw">char</span> ch = <span class="st">'A'</span>, *cho = &amp;ch;  <span class="cm">// cho is a POINTER to ch</span>
+
+cho += a;     <span class="cm">// cho now points to address: &ch + 32 bytes!</span>
+*ptr += ch;   <span class="cm">// a = 32 + 'A'(65) = 97</span></pre>
+    <div class="error-box"><div class="label">⚠️ Answer</div><p><strong>YES, bad memory reference!</strong> <code>cho += a</code> moves the char pointer 32 positions forward into unknown memory. The output may print <code>97, A</code> but the behavior of <code>cho</code> is undefined/dangerous.</p></div>
+
+    <h3>Q5 Output:</h3>
+    <pre><span class="kw">int</span> num[<span class="num">5</span>]; <span class="kw">int</span>* p = num;
+*p = <span class="num">10</span>;   p++;         <span class="cm">// num[0]=10</span>
+*p = <span class="num">20</span>;               <span class="cm">// num[1]=20</span>
+p = &amp;num[<span class="num">2</span>]; *p = <span class="num">30</span>;  <span class="cm">// num[2]=30</span>
+p = num + <span class="num">3</span>; *p = <span class="num">40</span>;  <span class="cm">// num[3]=40</span>
+p = num; *(p+<span class="num">4</span>) = <span class="num">50</span>;  <span class="cm">// num[4]=50</span></pre>
+    <div class="answer-box"><div class="label">Output</div><p><code>10, 20, 30, 40, 50,</code></p></div>
+
+    <h3>Q6 — Placement new:</h3>
+    <pre><span class="kw">int</span> var = <span class="num">10</span>;
+<span class="kw">int</span> *memory = <span class="kw">new</span> (&amp;var) <span class="ty">int</span>(<span class="num">100</span>);
+<span class="cm">// Placement new: constructs object AT existing address &var</span>
+<span class="cm">// Does NOT allocate new memory!</span></pre>
+    <div class="answer-box"><div class="label">Output</div><p>Address of var: [some_addr]<br>Value of var: 10<br>After placement new —<br>Address of var: [same_addr] ← SAME<br>Value of var: 100 ← CHANGED!<br>Address of mem: [same_addr] ← memory == &var</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 3: CLASSES -->
+<div class="section" id="classes">
+  <div class="sec-title">Classes & Objects</div>
+  <div class="sec-sub">Lecture 5 — Class definition, access specifiers, friend functions, static members</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📦</div><h2>Class Syntax & Access Specifiers</h2></div>
+    <pre><span class="kw">class</span> <span class="ty">ClassName</span> {
+  <span class="kw">private</span>:          <span class="cm">// default — only accessible within class</span>
+    <span class="ty">int</span> data;
+  <span class="kw">protected</span>:        <span class="cm">// accessible within class + derived classes</span>
+    <span class="ty">int</span> protData;
+  <span class="kw">public</span>:           <span class="cm">// accessible from anywhere</span>
+    <span class="ty">void</span> <span class="fn">show</span>();
+} obj1, obj2;       <span class="cm">// optional: declare objects here</span>
+
+<span class="cm">// Define method OUTSIDE class using scope resolution (::)</span>
+<span class="ty">void</span> <span class="ty">ClassName</span>::<span class="fn">show</span>() { ... }</pre>
+
+    <div class="grid-2">
+      <div>
+        <h3>Memory Allocation</h3>
+        <p>Member functions are stored ONCE in memory (shared by all objects). Data members are allocated separately for EACH object.</p>
+      </div>
+      <div>
+        <h3>struct vs class</h3>
+        <p>Only difference: struct members are <span class="hl-green">public by default</span>, class members are <span class="hl-red">private by default</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">👥</div><h2>Friend Functions & Classes</h2></div>
+    <div class="concept">A <strong>friend function</strong> is NOT a member of the class but has access to its private and protected members. Declared inside the class using the <code>friend</code> keyword.</div>
+    <pre><span class="kw">class</span> <span class="ty">Box</span> {
+  <span class="kw">private</span>: <span class="ty">int</span> length;
+  <span class="kw">public</span>:
+    <span class="ty">Box</span>(<span class="ty">int</span> l) : length(l) {}
+    <span class="kw">friend</span> <span class="ty">void</span> <span class="fn">printLength</span>(<span class="ty">Box</span> b);  <span class="cm">// friend declaration</span>
+};
+
+<span class="ty">void</span> <span class="fn">printLength</span>(<span class="ty">Box</span> b) {          <span class="cm">// defined OUTSIDE, no Box::</span>
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> b.length;                 <span class="cm">// can access private!</span>
+}</pre>
+    <div class="warn-box"><div class="label">⚠️ Important Rules</div><p>Friend functions: NOT called on objects (no dot operator). Friend relationship is NOT symmetric or transitive. Cannot be inherited.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📌</div><h2>Static Members</h2></div>
+    <div class="concept">A <strong>static data member</strong> is shared by ALL objects of the class — only ONE copy exists. A <strong>static member function</strong> can only access static data members.</div>
+    <pre><span class="kw">class</span> <span class="ty">Student</span> {
+  <span class="kw">static</span> <span class="ty">int</span> count;  <span class="cm">// declaration only</span>
+  <span class="kw">public</span>:
+    <span class="ty">Student</span>() { ++count; }
+    <span class="kw">static</span> <span class="ty">int</span> <span class="fn">getCount</span>() { <span class="kw">return</span> count; }
+};
+<span class="ty">int</span> <span class="ty">Student</span>::count = <span class="num">0</span>;  <span class="cm">// MUST define outside class!</span>
+
+<span class="ty">Student</span> s1, s2, s3;
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="ty">Student</span>::<span class="fn">getCount</span>();  <span class="cm">// 3</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 4: CONSTRUCTORS -->
+<div class="section" id="constructors">
+  <div class="sec-title">Constructors & Destructors</div>
+  <div class="sec-sub">Lecture 6 & 7 — Types of constructors, copy constructor, destructor</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🔧</div><h2>Constructor Rules</h2></div>
+    <ul>
+      <li>Same name as class. No return type (not even void).</li>
+      <li>Called <strong>automatically</strong> when object is created.</li>
+      <li>Can be overloaded (multiple constructors).</li>
+      <li>Cannot be virtual. Cannot be inherited (but derived class can call base constructor).</li>
+      <li>Should be declared in <code>public</code> section.</li>
+    </ul>
+
+    <h3>Three Types of Constructors</h3>
+    <pre><span class="kw">class</span> <span class="ty">Student</span> {
+  <span class="ty">int</span> roll; <span class="ty">float</span> marks;
+<span class="kw">public</span>:
+  <span class="cm">// 1. Default constructor (no args)</span>
+  <span class="ty">Student</span>() { roll = <span class="num">0</span>; marks = <span class="num">0.0</span>; }
+
+  <span class="cm">// 2. Parameterized constructor</span>
+  <span class="ty">Student</span>(<span class="ty">int</span> r, <span class="ty">float</span> m) { roll=r; marks=m; }
+
+  <span class="cm">// 3. Copy constructor</span>
+  <span class="ty">Student</span>(<span class="kw">const</span> <span class="ty">Student</span> &amp;s) { roll=s.roll; marks=s.marks; }
+};
+
+<span class="ty">Student</span> s1;           <span class="cm">// default constructor</span>
+<span class="ty">Student</span> s2(<span class="num">101</span>, <span class="num">85.5</span>); <span class="cm">// parameterized</span>
+<span class="ty">Student</span> s3 = s2;      <span class="cm">// copy constructor</span>
+<span class="ty">Student</span> s4(s2);       <span class="cm">// also copy constructor</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🔄</div><h2>Copy Constructor — Shallow vs Deep</h2></div>
+    <div class="grid-2">
+      <div>
+        <h3>Shallow Copy (Default)</h3>
+        <p>Just copies values — including pointer addresses. Both objects share the same heap memory. <span class="hl-red">Dangerous!</span> If one deletes it, the other has a dangling pointer.</p>
+      </div>
+      <div>
+        <h3>Deep Copy (User-Defined)</h3>
+        <p>Allocates NEW memory and copies actual pointed-to values. Both objects have their own independent memory. <span class="hl-green">Safe!</span></p>
+      </div>
+    </div>
+    <pre><span class="cm">// Deep copy constructor example:</span>
+<span class="ty">Demo</span>(<span class="ty">Demo</span> &amp;d) {
+  a = d.a; b = d.b;
+  p = <span class="kw">new</span> <span class="ty">int</span>;   <span class="cm">// NEW allocation — deep copy!</span>
+  *p = *(d.p);   <span class="cm">// copy the VALUE, not the address</span>
+}</pre>
+
+    <h3>Copy Constructor vs Assignment Operator</h3>
+    <pre><span class="ty">MyClass</span> t3 = t1;   <span class="cm">// Copy CONSTRUCTOR called (initialization)</span>
+t2 = t1;            <span class="cm">// Assignment OPERATOR called (already exists)</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">💥</div><h2>Destructor</h2></div>
+    <p>Automatically called when object goes out of scope or <code>delete</code> is called. Named <code>~ClassName()</code>. No arguments, no return type. Cannot be overloaded.</p>
+    <pre><span class="kw">class</span> <span class="ty">Student</span> {
+  <span class="kw">static</span> <span class="ty">int</span> count;
+<span class="kw">public</span>:
+  <span class="ty">Student</span>()  { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Creating object"</span> <span class="op">&lt;&lt;</span> ++count; }
+  ~<span class="ty">Student</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Destroying object"</span> <span class="op">&lt;&lt;</span> --count; }
+};</pre>
+    <div class="concept"><strong>Tutorial 4, Q3 Pattern:</strong> When <code>student classes[5]</code> is created, constructor is called 5 times (count goes 1→2→3→4→5). When main() ends, destructor is called 5 times in reverse (count goes 4→3→2→1→0).</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🎯</div><h2>Constructor Initializer List</h2></div>
+    <pre><span class="cm">// More efficient — initializes before constructor body runs</span>
+<span class="ty">Point</span>(<span class="ty">int</span> x1, <span class="ty">int</span> y1) : x(x1), y(y1) {}  <span class="cm">// initializer list</span>
+
+<span class="cm">// REQUIRED for: const members, reference members, base class init</span>
+<span class="ty">Derived</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) : <span class="fn">Base</span>(a), derivedVar(b) {}</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 5: INHERITANCE -->
+<div class="section" id="inheritance">
+  <div class="sec-title">Inheritance</div>
+  <div class="sec-sub">Lecture 12–16 — Types, access, constructor chaining</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🌳</div><h2>Types of Inheritance</h2></div>
+    <table>
+      <tr><th>Type</th><th>Syntax</th><th>Description</th></tr>
+      <tr><td>Single</td><td><code>class B : public A</code></td><td>One base, one derived</td></tr>
+      <tr><td>Multiple</td><td><code>class C : public A, public B</code></td><td>Multiple bases</td></tr>
+      <tr><td>Multilevel</td><td><code>A → B → C</code></td><td>Chain of inheritance</td></tr>
+      <tr><td>Hierarchical</td><td><code>A → B, A → C</code></td><td>One base, many derived</td></tr>
+      <tr><td>Hybrid</td><td>Combination</td><td>Mix of above (diamond problem)</td></tr>
+    </table>
+
+    <h3>Access Specifier Rules in Inheritance</h3>
+    <table>
+      <tr><th>Base member</th><th>public inheritance</th><th>protected inheritance</th><th>private inheritance</th></tr>
+      <tr><td>public</td><td class="hl-green">public</td><td>protected</td><td>private</td></tr>
+      <tr><td>protected</td><td>protected</td><td>protected</td><td>private</td></tr>
+      <tr><td>private</td><td class="hl-red">NOT inherited</td><td class="hl-red">NOT inherited</td><td class="hl-red">NOT inherited</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">⛓️</div><h2>Constructor/Destructor Call Order</h2></div>
+    <div class="concept">In inheritance: Base constructor runs FIRST, then derived. Destructors run in REVERSE order: derived first, then base.</div>
+    <pre><span class="kw">class</span> <span class="ty">Base1</span> { <span class="kw">public</span>: <span class="ty">Base1</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Base1"</span>; } };
+<span class="kw">class</span> <span class="ty">Base2</span> { <span class="kw">public</span>: <span class="ty">Base2</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Base2"</span>; } };
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base1</span>, <span class="kw">public</span> <span class="ty">Base2</span> {
+<span class="kw">public</span>: <span class="ty">Derived</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Derived"</span>; }
+};
+<span class="ty">Derived</span> d;  <span class="cm">// Order of declaration matters!</span></pre>
+    <div class="answer-box"><div class="label">Output (Tutorial 7, Q2)</div><p><code> Base1<br>Base2<br>Derived</code><br>Constructors called in order they're listed: <code>Base1, Base2, Derived</code></p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🦋</div><h2>Passing Args to Base Constructor</h2></div>
+    <div class="concept">YES — you can pass parameters to base class constructor through derived class using the <strong>constructor initializer list</strong>.</div>
+    <pre><span class="kw">class</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  <span class="ty">int</span> x, y;
+  <span class="ty">Base</span>(<span class="ty">int</span> i, <span class="ty">int</span> j) { x=i; y=j; }
+};
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  <span class="ty">Derived</span>(<span class="ty">int</span> i, <span class="ty">int</span> j) : <span class="fn">Base</span>(i, j) {}  <span class="cm">// passes to Base</span>
+  <span class="ty">void</span> <span class="fn">print</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> x <span class="op">&lt;&lt;</span> <span class="st">" "</span> <span class="op">&lt;&lt;</span> y; }
+};</pre>
+    <div class="warn-box"><div class="label">Tutorial 7 Q5 — Compiler Error!</div><p>In derived class, you <strong>cannot</strong> initialize base class members directly using <code>: x(i), y(j)</code> in derived constructor. Must use <code>Base(i, j)</code>. So Derived(int i, int j):x(i),y(j){} — this gives a <strong>COMPILE ERROR</strong>.</p></div>
+
+    <h3>Upcasting vs Downcasting (Tutorial 7, Q7)</h3>
+    <pre><span class="ty">Base</span> *p = <span class="kw">new</span> <span class="ty">Derived</span>;   <span class="cm">// ✅ OK — Upcasting (safe)</span>
+<span class="ty">Derived</span> *q = <span class="kw">new</span> <span class="ty">Base</span>;    <span class="cm">// ❌ COMPILE ERROR — Downcasting requires cast</span></pre>
+    <div class="answer-box"><div class="label">Answer</div><p>The second line gives a <strong>compiler error</strong>. You can assign a derived object to a base pointer (upcasting), but not a base object to a derived pointer without an explicit cast.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">💎</div><h2>Diamond Problem & Virtual Inheritance</h2></div>
+    <pre><span class="cm">// Without virtual: A's members appear TWICE in D</span>
+<span class="kw">class</span> <span class="ty">A</span> { <span class="kw">public</span>: <span class="ty">int</span> x; };
+<span class="kw">class</span> <span class="ty">B</span> : <span class="kw">virtual public</span> <span class="ty">A</span> {};  <span class="cm">// virtual inheritance</span>
+<span class="kw">class</span> <span class="ty">C</span> : <span class="kw">virtual public</span> <span class="ty">A</span> {};  <span class="cm">// virtual inheritance</span>
+<span class="kw">class</span> <span class="ty">D</span> : <span class="kw">public</span> <span class="ty">B</span>, <span class="kw">public</span> <span class="ty">C</span> {};
+<span class="cm">// Now D has only ONE copy of A — diamond solved!</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 6: VIRTUAL FUNCTIONS -->
+<div class="section" id="virtual">
+  <div class="sec-title">Virtual Functions & Polymorphism</div>
+  <div class="sec-sub">Lecture 17 — virtual, pure virtual, abstract classes, vtable</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🎭</div><h2>Virtual Functions — Runtime Polymorphism</h2></div>
+    <div class="concept">A <strong>virtual function</strong> is declared in base class with <code>virtual</code> keyword. When called via base pointer pointing to derived object, the DERIVED class version is called (dynamic dispatch).</div>
+    <pre><span class="kw">class</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">show</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"In Base"</span>; }
+};
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  <span class="ty">void</span> <span class="fn">show</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"In Derived"</span>; }  <span class="cm">// overrides</span>
+};
+<span class="ty">Base</span> *bp = <span class="kw">new</span> <span class="ty">Derived</span>;
+bp-><span class="fn">show</span>();   <span class="cm">// "In Derived" — dynamic dispatch!</span>
+
+<span class="ty">Base</span> &amp;br = *bp;
+br.<span class="fn">show</span>();   <span class="cm">// "In Derived" — also dynamic dispatch!</span></pre>
+    <div class="answer-box"><div class="label">Tutorial 8, Q1 — Answer: (B)</div><p><code>In Derived<br>In Derived</code></p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🚫</div><h2>Pure Virtual Functions & Abstract Classes</h2></div>
+    <pre><span class="kw">class</span> <span class="ty">Shape</span> {          <span class="cm">// Abstract class</span>
+<span class="kw">public</span>:
+  <span class="kw">virtual</span> <span class="ty">double</span> <span class="fn">area</span>() = <span class="num">0</span>;       <span class="cm">// pure virtual</span>
+  <span class="kw">virtual</span> <span class="ty">double</span> <span class="fn">perimeter</span>() = <span class="num">0</span>;  <span class="cm">// pure virtual</span>
+};
+
+<span class="kw">class</span> <span class="ty">Rectangle</span> : <span class="kw">public</span> <span class="ty">Shape</span> {
+  <span class="ty">double</span> l, w;
+<span class="kw">public</span>:
+  <span class="ty">Rectangle</span>(<span class="ty">double</span> l, <span class="ty">double</span> w): l(l), w(w) {}
+  <span class="ty">double</span> <span class="fn">area</span>() { <span class="kw">return</span> l * w; }
+  <span class="ty">double</span> <span class="fn">perimeter</span>() { <span class="kw">return</span> <span class="num">2</span>*(l+w); }
+};
+
+<span class="ty">Shape</span> *s = <span class="kw">new</span> <span class="ty">Rectangle</span>(<span class="num">5</span>, <span class="num">3</span>);
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> s-><span class="fn">area</span>();       <span class="cm">// 15 — via virtual dispatch</span>
+<span class="cm">// Shape s2;  ← ERROR! Cannot instantiate abstract class</span></pre>
+    <div class="warn-box"><div class="label">Key Rules</div><p>• A class with at least ONE pure virtual function = abstract class<br>
+    • Cannot create objects of abstract class<br>
+    • Derived class MUST implement all pure virtuals or it's also abstract<br>
+    • Tutorial 8 Q3: Base b; ← <strong>Compiler Error</strong> (abstract!), Base *bp; ← OK (pointer is fine)</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📊</div><h2>VTable — How it works</h2></div>
+    <p>Every class with virtual functions gets a <strong>vtable</strong> (virtual table) — an array of function pointers. Each object gets a hidden <strong>vpointer</strong> pointing to its class's vtable.</p>
+    <div class="concept">Since class A has a virtual function, <code>sizeof(A) > sizeof(B)</code> (A has vpointer, B doesn't). So in Tutorial 8 Q6: <code>a > b</code> — Answer is <strong>(A)</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">💀</div><h2>Virtual Destructor</h2></div>
+    <div class="concept">When deleting a derived object through a base pointer, if destructor is NOT virtual, only Base destructor is called → <strong>memory leak!</strong></div>
+    <pre><span class="kw">class</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  <span class="kw">virtual</span> ~<span class="ty">Base</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Base destructor"</span>; }
+};
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+  ~<span class="ty">Derived</span>() { <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Derived destructor"</span>; }
+};
+<span class="ty">Base</span> *p = <span class="kw">new</span> <span class="ty">Derived</span>;
+<span class="kw">delete</span> p;  <span class="cm">// With virtual: calls Derived ~dtor, then Base ~dtor ✅</span>
+           <span class="cm">// Without virtual: ONLY calls Base ~dtor → LEAK ❌</span></pre>
+    <div class="answer-box"><div class="label">Tutorial 8, Q7 — Answer: (A)</div><p>Constructor: Base → Constructor: Derived → Destructor: Derived → Destructor: Base</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🔍</div><h2>Scope Resolution with Virtual Functions (Q9)</h2></div>
+    <pre><span class="ty">Base</span> *bp = <span class="kw">new</span> <span class="ty">Derived</span>;
+bp-><span class="fn">show</span>();            <span class="cm">// "In Derived" — virtual dispatch</span>
+bp->Base::<span class="fn">show</span>();     <span class="cm">// "In Base" — explicitly calling Base version</span></pre>
+    <div class="answer-box"><div class="label">Tutorial 8, Q9 Answer</div><p>Output: <strong>In Base</strong> (because scope resolution <code>Base::show()</code> bypasses virtual dispatch)</p></div>
+
+    <h3>Q8 — Class Hierarchy Virtual Call</h3>
+    <pre><span class="cm">// A::fun() is virtual, B overrides (hides), C overrides</span>
+<span class="ty">B</span> *bp = <span class="kw">new</span> <span class="ty">C</span>;
+bp-><span class="fn">fun</span>();  <span class="cm">// C::fun() — most derived implementation</span></pre>
+    <div class="answer-box"><div class="label">Q8 Answer: (C) C::fun()</div><p>The pointer points to a C object. fun() is virtual through the hierarchy, so the most derived (C) version is called.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 7: OVERLOADING -->
+<div class="section" id="overload">
+  <div class="sec-title">Operator & Function Overloading</div>
+  <div class="sec-sub">Lecture 9–11 — Compile-time polymorphism</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">➕</div><h2>Operator Overloading</h2></div>
+    <div class="concept">Operators can be redefined for user-defined types. At least ONE operand must be a user-defined type. Precedence and associativity CANNOT be changed.</div>
+    <div class="warn-box"><div class="label">Operators that CANNOT be overloaded</div><p><code>::</code> (scope resolution) &nbsp; <code>.</code> (dot) &nbsp; <code>.*</code> &nbsp; <code>?:</code> (ternary) &nbsp; <code>sizeof</code></p></div>
+
+    <h3>As Member Function</h3>
+    <pre><span class="kw">class</span> <span class="ty">Complex</span> {
+  <span class="ty">int</span> real, imag;
+<span class="kw">public</span>:
+  <span class="ty">Complex</span> <span class="kw">operator</span>+(<span class="ty">Complex</span> c) {  <span class="cm">// only ONE arg (other is 'this')</span>
+    <span class="ty">Complex</span> temp;
+    temp.real = real + c.real;    <span class="cm">// real = this->real</span>
+    temp.imag = imag + c.imag;
+    <span class="kw">return</span> temp;
+  }
+};
+<span class="cm">// c3 = c1 + c2  ≡  c3 = c1.operator+(c2)</span></pre>
+
+    <h3>As Friend Function</h3>
+    <pre><span class="kw">friend</span> <span class="ty">Complex</span> <span class="kw">operator</span>+(<span class="ty">Complex</span> c1, <span class="ty">Complex</span> c2); <span class="cm">// TWO args</span>
+<span class="cm">// c3 = c1 + c2  ≡  c3 = operator+(c1, c2)</span></pre>
+
+    <h3>Unary Operator (prefix/postfix)</h3>
+    <pre><span class="cm">// Prefix ++: no extra arg (member), or one arg (friend)</span>
+<span class="ty">Check</span> <span class="kw">operator</span>++() { <span class="cm">/* prefix */</span> }
+
+<span class="cm">// Postfix ++: dummy int arg to distinguish</span>
+<span class="ty">Check</span> <span class="kw">operator</span>++(<span class="ty">int</span>) { <span class="cm">/* postfix */</span> }</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🔀</div><h2>Function Overloading</h2></div>
+    <div class="concept">Multiple functions with the SAME name but DIFFERENT parameter lists (number or types). The compiler picks the right one at <strong>compile time</strong>.</div>
+    <pre><span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) { <span class="kw">return</span> a+b; }
+<span class="ty">double</span> <span class="fn">add</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) { <span class="kw">return</span> a+b; }
+<span class="ty">int</span> <span class="fn">add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b, <span class="ty">int</span> c) { <span class="kw">return</span> a+b+c; }
+
+<span class="cm">// Note: return type alone does NOT differentiate overloads!</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 8: TEMPLATES -->
+<div class="section" id="templates">
+  <div class="sec-title">Templates</div>
+  <div class="sec-sub">Tutorial 11 — Generic programming</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🧩</div><h2>Function Templates</h2></div>
+    <div class="concept">Templates let you write ONE function/class that works for ANY data type. The compiler generates actual code for each type used.</div>
+    <pre><span class="cm">// Function template</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+T <span class="fn">add</span>(T a, T b) {
+  <span class="kw">return</span> a + b;
+}
+
+<span class="fn">add</span>(<span class="num">3</span>, <span class="num">4</span>);       <span class="cm">// T = int,    returns 7</span>
+<span class="fn">add</span>(<span class="num">3.5</span>, <span class="num">1.5</span>);   <span class="cm">// T = double, returns 5.0</span>
+<span class="fn">add</span>(<span class="st">'a'</span>, <span class="st">'b'</span>);   <span class="cm">// T = char</span></pre>
+
+    <h3>Tutorial 11, Q2 — Static count in template</h3>
+    <pre><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="ty">void</span> <span class="fn">fun</span>(<span class="kw">const</span> T &amp;x) {
+  <span class="kw">static</span> <span class="ty">int</span> count = <span class="num">0</span>;  <span class="cm">// separate static for EACH type T!</span>
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"x = "</span> <span class="op">&lt;&lt;</span> x <span class="op">&lt;&lt;</span> <span class="st">" count = "</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">"\n"</span>;
+  ++count;
+}</pre>
+    <div class="answer-box"><div class="label">Key Insight</div><p>Each template instantiation (fun&lt;int&gt;, fun&lt;double&gt;, fun&lt;char&gt;) has its OWN separate static variable. So count resets for each new type.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🏗️</div><h2>Class Templates</h2></div>
+    <pre><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">class</span> <span class="ty">Stack</span> {
+  T arr[<span class="num">100</span>]; <span class="ty">int</span> top;
+<span class="kw">public</span>:
+  <span class="ty">Stack</span>() : top(-<span class="num">1</span>) {}
+  <span class="ty">void</span> <span class="fn">push</span>(T val) { arr[++top] = val; }
+  T <span class="fn">pop</span>() { <span class="kw">return</span> arr[top--]; }
+};
+
+<span class="ty">Stack</span>&lt;<span class="ty">int</span>&gt; s1;       <span class="cm">// Stack of ints</span>
+<span class="ty">Stack</span>&lt;<span class="ty">string</span>&gt; s2;   <span class="cm">// Stack of strings</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 9: TUTORIAL SOLUTIONS -->
+<div class="section" id="tutorials">
+  <div class="sec-title">Tutorial Solutions</div>
+  <div class="sec-sub">Complete solutions for all tutorial sheets</div>
+
+  <!-- TUTORIAL 1 -->
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📝</div><h2>Tutorial 1 — Basic C++ Programs</h2></div>
+
+    <h3>Q1 — Even or Odd</h3>
+    <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">int</span> n;
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Enter number: "</span>;
+  <span class="fn">cin</span> <span class="op">&gt;&gt;</span> n;
+  <span class="kw">if</span>(n % <span class="num">2</span> == <span class="num">0</span>) <span class="fn">cout</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">" is Even"</span>;
+  <span class="kw">else</span> <span class="fn">cout</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">" is Odd"</span>;
+}</pre>
+
+    <h3>Q4 — Reverse a 3-digit number</h3>
+    <pre><span class="ty">int</span> n, rev;
+<span class="fn">cin</span> <span class="op">&gt;&gt;</span> n;
+<span class="ty">int</span> units = n % <span class="num">10</span>;           <span class="cm">// 3rd digit</span>
+<span class="ty">int</span> tens  = (n / <span class="num">10</span>) % <span class="num">10</span>;   <span class="cm">// 2nd digit</span>
+<span class="ty">int</span> hunds = n / <span class="num">100</span>;          <span class="cm">// 1st digit</span>
+rev = units*<span class="num">100</span> + tens*<span class="num">10</span> + hunds;
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> rev;</pre>
+
+    <h3>Q6 — Roots of Quadratic (ax² + bx + c = 0)</h3>
+    <pre><span class="ty">float</span> a, b, c, disc;
+<span class="fn">cin</span> <span class="op">&gt;&gt;</span> a <span class="op">&gt;&gt;</span> b <span class="op">&gt;&gt;</span> c;
+disc = b*b - <span class="num">4</span>*a*c;
+<span class="kw">if</span>(disc > <span class="num">0</span>) {
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Real roots: "</span> <span class="op">&lt;&lt;</span> (-b + <span class="fn">sqrt</span>(disc))/(2*a) <span class="op">&lt;&lt;</span> <span class="st">", "</span>
+       <span class="op">&lt;&lt;</span> (-b - <span class="fn">sqrt</span>(disc))/(2*a);
+} <span class="kw">else if</span>(disc == <span class="num">0</span>) {
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Equal roots: "</span> <span class="op">&lt;&lt;</span> -b/(2*a);
+} <span class="kw">else</span> {
+  <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Complex roots"</span>;
+}</pre>
+
+    <h3>Q7 — Count vowels in string</h3>
+    <pre><span class="ty">string</span> s; <span class="ty">int</span> count = <span class="num">0</span>;
+<span class="fn">cin</span> <span class="op">&gt;&gt;</span> s;
+<span class="kw">for</span>(<span class="ty">char</span> c : s)
+  <span class="kw">if</span>(c==<span class="st">'a'</span>||c==<span class="st">'e'</span>||c==<span class="st">'i'</span>||c==<span class="st">'o'</span>||c==<span class="st">'u'</span>||
+     c==<span class="st">'A'</span>||c==<span class="st">'E'</span>||c==<span class="st">'I'</span>||c==<span class="st">'O'</span>||c==<span class="st">'U'</span>)
+    count++;
+<span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Vowels: "</span> <span class="op">&lt;&lt;</span> count;</pre>
+  </div>
+
+  <!-- TUTORIAL 4 -->
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📝</div><h2>Tutorial 4 — Classes (Matrix & TravelPlan)</h2></div>
+
+    <h3>Q1 — Matrix Class</h3>
+    <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;vector&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">Matrix</span> {
+  <span class="ty">int</span> rows, cols;
+  <span class="ty">vector</span>&lt;<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;&gt; data;
+<span class="kw">public</span>:
+  <span class="ty">Matrix</span>(<span class="ty">int</span> r, <span class="ty">int</span> c) : rows(r), cols(c),
+    data(r, <span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;(c, <span class="num">0</span>)) {}
+  <span class="ty">int</span> <span class="fn">getRows</span>() { <span class="kw">return</span> rows; }
+  <span class="ty">int</span> <span class="fn">getCols</span>() { <span class="kw">return</span> cols; }
+  <span class="ty">void</span> <span class="fn">setElement</span>(<span class="ty">int</span> i, <span class="ty">int</span> j, <span class="ty">int</span> val) { data[i][j] = val; }
+  <span class="ty">Matrix</span> <span class="fn">add</span>(<span class="ty">Matrix</span> &amp;b) {
+    <span class="ty">Matrix</span> res(rows, cols);
+    <span class="kw">for</span>(<span class="ty">int</span> i=<span class="num">0</span>; i&lt;rows; i++)
+      <span class="kw">for</span>(<span class="ty">int</span> j=<span class="num">0</span>; j&lt;cols; j++)
+        res.data[i][j] = data[i][j] + b.data[i][j];
+    <span class="kw">return</span> res;
+  }
+  <span class="ty">Matrix</span> <span class="fn">multiply</span>(<span class="ty">Matrix</span> &amp;b) {
+    <span class="ty">Matrix</span> res(rows, b.cols);
+    <span class="kw">for</span>(<span class="ty">int</span> i=<span class="num">0</span>; i&lt;rows; i++)
+      <span class="kw">for</span>(<span class="ty">int</span> j=<span class="num">0</span>; j&lt;b.cols; j++)
+        <span class="kw">for</span>(<span class="ty">int</span> k=<span class="num">0</span>; k&lt;cols; k++)
+          res.data[i][j] += data[i][k] * b.data[k][j];
+    <span class="kw">return</span> res;
+  }
+};</pre>
+
+    <h3>Q3 — Static member output analysis</h3>
+    <div class="answer-box"><div class="label">Output</div>
+    <p>Constructor called 5 times when <code>student classes[5]</code> is declared:<br>
+    <code>Creating object1<br>Creating object2<br>Creating object3<br>Creating object4<br>Creating object5</code><br><br>
+    Then for each i, "Enter details for student i+1" is printed. After main() returns, destructor called 5 times in reverse:<br>
+    <code>Destroying object4<br>Destroying object3<br>Destroying object2<br>Destroying object1<br>Destroying object0</code></p></div>
+  </div>
+
+  <!-- TUTORIAL 7 -->
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📝</div><h2>Tutorial 7 — Inheritance Solutions</h2></div>
+
+    <h3>Q6 — Romantic Gift (Inheritance + Friend Function)</h3>
+    <pre><span class="kw">class</span> <span class="ty">RomanticGift</span> {
+<span class="kw">protected</span>:
+  <span class="ty">string</span> sender, recipient; <span class="ty">double</span> price;
+<span class="kw">public</span>:
+  <span class="ty">RomanticGift</span>(<span class="ty">string</span> s, <span class="ty">string</span> r, <span class="ty">double</span> p)
+    : sender(s), recipient(r), price(p) {}
+  <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">displayDetails</span>() {
+    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"From: "</span> <span class="op">&lt;&lt;</span> sender <span class="op">&lt;&lt;</span> <span class="st">", To: "</span> <span class="op">&lt;&lt;</span> recipient
+         <span class="op">&lt;&lt;</span> <span class="st">", Price: "</span> <span class="op">&lt;&lt;</span> price;
+  }
+  <span class="kw">friend</span> <span class="ty">void</span> <span class="fn">printGiftDetails</span>(<span class="ty">RomanticGift</span> &amp;g);
+};
+<span class="ty">void</span> <span class="fn">printGiftDetails</span>(<span class="ty">RomanticGift</span> &amp;g) {
+  g.<span class="fn">displayDetails</span>();  <span class="cm">// uses virtual dispatch!</span>
+}
+
+<span class="kw">class</span> <span class="ty">Flower</span> : <span class="kw">public</span> <span class="ty">RomanticGift</span> {
+  <span class="ty">string</span> type, color, style;
+<span class="kw">public</span>:
+  <span class="ty">Flower</span>(<span class="ty">string</span> s, <span class="ty">string</span> r, <span class="ty">double</span> p, <span class="ty">string</span> t, <span class="ty">string</span> c, <span class="ty">string</span> st)
+    : <span class="fn">RomanticGift</span>(s,r,p), type(t), color(c), style(st) {}
+  <span class="ty">void</span> <span class="fn">displayDetails</span>() <span class="kw">override</span> {
+    <span class="ty">RomanticGift</span>::<span class="fn">displayDetails</span>();
+    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">" | Flower: "</span> <span class="op">&lt;&lt;</span> type <span class="op">&lt;&lt;</span> <span class="st">", "</span> <span class="op">&lt;&lt;</span> color;
+  }
+};</pre>
+  </div>
+
+  <!-- TUTORIAL 8 -->
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📝</div><h2>Tutorial 8 — Virtual Functions (All Answers)</h2></div>
+
+    <table>
+      <tr><th>Q</th><th>Answer</th><th>Reason</th></tr>
+      <tr><td>Q1</td><td class="hl-green">(B) In Derived, In Derived</td><td>show() is virtual in Base. Both bp->show() and br.show() dispatch to Derived::show()</td></tr>
+      <tr><td>Q2</td><td class="hl-green">(B) In Base, In Derived</td><td>show() is virtual but NOT overridden in Derived (it says void show() without virtual — still overrides!). bp=&d → Derived. bp=&b → Base</td></tr>
+      <tr><td>Q3</td><td class="hl-green">(B) Compiler error in "Base b;"</td><td>Base has pure virtual show()=0 → abstract. Can't instantiate. But Base *bp is ok (pointer to abstract class is allowed)</td></tr>
+      <tr><td>Q4</td><td class="hl-green">(B) Compiler Error: Derived is abstract</td><td>Derived doesn't implement Base's pure virtual f1(). So Derived is ALSO abstract</td></tr>
+      <tr><td>Q5</td><td class="hl-green">(B) No — won't compile</td><td>Constructors CANNOT be virtual. "virtual Base(){}" is a compile error</td></tr>
+      <tr><td>Q6</td><td class="hl-green">(A) a > b</td><td>Class A has virtual fun() → has vpointer → sizeof(A) = sizeof(int) + sizeof(vptr). Class B has no virtual → sizeof(B) = sizeof(int) only</td></tr>
+      <tr><td>Q7</td><td class="hl-green">(A) Constructor:Base, Constructor:Derived, Destructor:Derived, Destructor:Base</td><td>Virtual destructor → full cleanup. delete Var calls Derived ~dtor first, then Base</td></tr>
+      <tr><td>Q8</td><td class="hl-green">(C) C::fun()</td><td>B *bp = new C. fun() is virtual. Most derived (C) version called</td></tr>
+      <tr><td>Q9</td><td class="hl-green">(A) In Base</td><td>bp->Base::show() explicitly calls Base version via scope resolution — bypasses virtual dispatch</td></tr>
+    </table>
+
+    <h3>Q10 — Abstract Shape Class (Full Solution)</h3>
+    <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cmath&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">Shape</span> {
+<span class="kw">public</span>:
+  <span class="kw">virtual</span> <span class="ty">double</span> <span class="fn">Area</span>() = <span class="num">0</span>;
+  <span class="kw">virtual</span> <span class="ty">double</span> <span class="fn">Perimeter</span>() = <span class="num">0</span>;
+  <span class="kw">virtual</span> ~<span class="ty">Shape</span>() {}
+};
+
+<span class="kw">class</span> <span class="ty">Rectangle</span> : <span class="kw">public</span> <span class="ty">Shape</span> {
+  <span class="ty">double</span> l, w;
+<span class="kw">public</span>:
+  <span class="ty">Rectangle</span>(<span class="ty">double</span> l, <span class="ty">double</span> w): l(l), w(w) {}
+  <span class="ty">double</span> <span class="fn">Area</span>() { <span class="kw">return</span> l * w; }
+  <span class="ty">double</span> <span class="fn">Perimeter</span>() { <span class="kw">return</span> <span class="num">2</span>*(l+w); }
+};
+<span class="kw">class</span> <span class="ty">Square</span> : <span class="kw">public</span> <span class="ty">Shape</span> {
+  <span class="ty">double</span> s;
+<span class="kw">public</span>:
+  <span class="ty">Square</span>(<span class="ty">double</span> s): s(s) {}
+  <span class="ty">double</span> <span class="fn">Area</span>() { <span class="kw">return</span> s * s; }
+  <span class="ty">double</span> <span class="fn">Perimeter</span>() { <span class="kw">return</span> <span class="num">4</span> * s; }
+};
+<span class="kw">class</span> <span class="ty">Circle</span> : <span class="kw">public</span> <span class="ty">Shape</span> {
+  <span class="ty">double</span> r;
+<span class="kw">public</span>:
+  <span class="ty">Circle</span>(<span class="ty">double</span> r): r(r) {}
+  <span class="ty">double</span> <span class="fn">Area</span>() { <span class="kw">return</span> 3.14159 * r * r; }
+  <span class="ty">double</span> <span class="fn">Perimeter</span>() { <span class="kw">return</span> 2 * 3.14159 * r; }
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">Shape</span> *s[<span class="num">3</span>];
+  s[<span class="num">0</span>] = <span class="kw">new</span> <span class="ty">Rectangle</span>(<span class="num">5</span>,<span class="num">3</span>);
+  s[<span class="num">1</span>] = <span class="kw">new</span> <span class="ty">Square</span>(<span class="num">4</span>);
+  s[<span class="num">2</span>] = <span class="kw">new</span> <span class="ty">Circle</span>(<span class="num">7</span>);
+  <span class="kw">for</span>(<span class="ty">int</span> i=<span class="num">0</span>; i&lt;<span class="num">3</span>; i++)
+    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Area: "</span> <span class="op">&lt;&lt;</span> s[i]-><span class="fn">Area</span>() <span class="op">&lt;&lt;</span> <span class="st">", Perimeter: "</span> <span class="op">&lt;&lt;</span> s[i]-><span class="fn">Perimeter</span>() <span class="op">&lt;&lt;</span> <span class="st">"\n"</span>;
+  <span class="kw">for</span>(<span class="ty">int</span> i=<span class="num">0</span>; i&lt;<span class="num">3</span>; i++) <span class="kw">delete</span> s[i];
+}</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ SECTION 10: PYQ -->
+<div class="section" id="pyq">
+  <div class="sec-title">PYQ & Practice Q Answers</div>
+  <div class="sec-sub">All output prediction questions and conceptual answers</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🎯</div><h2>Output Prediction Quick Reference</h2></div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-2 Q3</span> &nbsp; Pointer + Reference arithmetic</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <pre><span class="ty">int</span> a=<span class="num">32</span>, *ptr=&amp;a; <span class="ty">char</span> ch=<span class="st">'A'</span>, &amp;cho=ch;
+cho += a;  <span class="cm">// ch = 65+32 = 97 = 'a' (cho is alias)</span>
+*ptr += ch; <span class="cm">// a = 32 + 97 = 129</span></pre>
+        <div class="answer-box"><div class="label">Output</div><p><code>129, a</code></p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-7 Q2</span> &nbsp; Multiple Inheritance constructor order</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>Derived inherits from Base1 then Base2 (in that order). Constructors called in declaration order.</p>
+        <div class="answer-box"><div class="label">Output</div><p><code> Base1<br>Base2<br>Derived</code></p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-7 Q5</span> &nbsp; Derived constructor using base member names</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <pre><span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+  <span class="ty">Derived</span>(<span class="ty">int</span> i, <span class="ty">int</span> j):x(i), y(j) {}  <span class="cm">// x,y are Base members</span>
+};</pre>
+        <div class="error-box"><div class="label">Answer: Compile Error!</div><p>You cannot initialize BASE class members (x, y) directly in derived class initializer list. Use <code>Base(i, j)</code> instead.</p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-7 Q7</span> &nbsp; Base *p = new Derived; Derived *q = new Base;</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-box"><div class="label">Answer</div><p>First line: ✅ Valid — upcasting (derived → base pointer)<br>Second line: ❌ Compile Error — cannot assign Base object to Derived pointer without explicit cast</p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-8 Q1</span> &nbsp; Virtual show() — bp->show() and br.show()</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>Base has <code>virtual void show()</code>, Derived overrides it. <code>Base *bp = new Derived</code> — show() is virtual so runtime dispatch finds Derived::show(). <code>Base &amp;br = *bp</code> — reference also does virtual dispatch.</p>
+        <div class="answer-box"><div class="label">Answer: (B)</div><p><code>In Derived<br>In Derived</code></p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-8 Q3</span> &nbsp; Pure virtual — Base b; and Base *bp;</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>Base has <code>virtual void show() = 0</code> → abstract class. Cannot create object of abstract class. Pointer to abstract class IS allowed.</p>
+        <div class="error-box"><div class="label">Answer: (B)</div><p>Compiler error only in <code>Base b;</code> line. <code>Base *bp;</code> is fine.</p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-8 Q5</span> &nbsp; Can constructor be virtual?</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <div class="error-box"><div class="label">Answer: (B) No — Compiler Error</div><p>Constructors CANNOT be virtual. Reason: virtual functions rely on the vtable, but the vtable is set up by the constructor itself. So you can't have a virtual constructor — it's a circular dependency.</p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Tut-8 Q6</span> &nbsp; sizeof(A) vs sizeof(B) — virtual function impact</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>Class A has <code>virtual void fun()</code> → compiler adds hidden vpointer → sizeof(A) includes int + vpointer (4 or 8 bytes). Class B has <code>void fun()</code> (non-virtual) → no vpointer → sizeof(B) = sizeof(int) only.</p>
+        <div class="answer-box"><div class="label">Answer: (A) a &gt; b</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">🧠</div><h2>Conceptual Quick Answers</h2></div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Concept</span> &nbsp; What is a virtual destructor and why use it?</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>A virtual destructor is declared as <code>virtual ~ClassName()</code>. It ensures that when you delete a derived object through a base class pointer, <strong>both</strong> the derived and base destructors are called in the correct order (derived first, then base).</p>
+        <p>Without virtual destructor: <code>delete base_ptr</code> only calls Base destructor → derived class resources are NOT freed → <strong>memory leak</strong>.</p>
+        <div class="answer-box"><div class="label">Rule of thumb</div><p>If a class has ANY virtual function, always declare its destructor as virtual.</p></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Concept</span> &nbsp; new vs malloc — all differences</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <table>
+          <tr><th>new</th><th>malloc</th></tr>
+          <tr><td>Operator (C++)</td><td>Function (C library)</td></tr>
+          <tr><td>Calls constructor</td><td>Does NOT call constructor</td></tr>
+          <tr><td>Returns typed pointer</td><td>Returns void*, needs typecast</td></tr>
+          <tr><td>Paired with delete</td><td>Paired with free()</td></tr>
+          <tr><td>Throws bad_alloc on failure</td><td>Returns NULL on failure</td></tr>
+          <tr><td>delete calls destructor</td><td>free() does NOT call destructor</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Concept</span> &nbsp; Static vs Dynamic dispatch (early vs late binding)</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p><strong>Static dispatch (early binding):</strong> Compiler determines which function to call at compile time. Used for normal functions and non-virtual member functions.</p>
+        <p><strong>Dynamic dispatch (late binding):</strong> Function to call is determined at RUNTIME based on the actual object type, not the pointer type. Used for virtual functions. Implemented via vtable.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Concept</span> &nbsp; Can we pass params to base class constructor through derived?</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <div class="answer-box"><div class="label">YES — using initializer list</div>
+        <p>Derived(int a, int b) : Base(a, b) {} — this explicitly calls Base constructor with arguments.</p></div>
+        <p>Note: You cannot directly initialize base class members in derived initializer list (e.g., <code>: x(a)</code> where x is a base member) — this is a compile error.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <span><span class="q-label">Concept</span> &nbsp; What is RTTI? (typeid and dynamic_cast)</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="qa-a">
+        <p>Run-Time Type Information — allows determining object's actual type at runtime.</p>
+        <p><code>typeid(obj)</code> — returns type info object. Include <code>&lt;typeinfo&gt;</code>.</p>
+        <p><code>dynamic_cast&lt;T*&gt;(ptr)</code> — safely casts base pointer to derived. Returns nullptr if cast fails. Works only with virtual functions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon">⚡</div><h2>Last-Minute Cheat Sheet</h2></div>
+    <div class="grid-2">
+      <div>
+        <h3>Virtual Function Rules</h3>
+        <ul>
+          <li>Declared with <code>virtual</code> in base class</li>
+          <li>Resolved at RUNTIME (dynamic dispatch)</li>
+          <li>Called via pointer or reference to base</li>
+          <li>Constructors CANNOT be virtual</li>
+          <li>Destructors SHOULD be virtual if class has virtuals</li>
+          <li>Pure virtual (=0) makes class abstract</li>
+          <li>Abstract class: can't instantiate, CAN have pointer</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Inheritance Rules</h3>
+        <ul>
+          <li>Base constructor: called FIRST</li>
+          <li>Base destructor: called LAST</li>
+          <li>Private members: NOT inherited</li>
+          <li>Multiple inheritance: order = declaration order</li>
+          <li>Diamond problem: use virtual inheritance</li>
+          <li>Upcasting: OK (Derived* → Base*)</li>
+          <li>Downcasting: needs explicit cast or dynamic_cast</li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="grid-2">
+      <div>
+        <h3>Constructor Rules</h3>
+        <ul>
+          <li>Same name as class, no return type</li>
+          <li>Can be overloaded</li>
+          <li>Copy constructor: <code>Class(const Class&amp; obj)</code></li>
+          <li>Default copy = shallow copy</li>
+          <li>User-defined copy = deep copy (new allocation)</li>
+          <li><code>T3 = T1</code> after declaration → assignment operator</li>
+          <li><code>T3 = T1</code> during declaration → copy constructor</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Operator Overloading Rules</h3>
+        <ul>
+          <li>Cannot overload: <code>::</code> <code>.</code> <code>.*</code> <code>?:</code> <code>sizeof</code></li>
+          <li>At least one user-defined type operand</li>
+          <li>Precedence/associativity unchanged</li>
+          <li>Member function: unary=0 args, binary=1 arg</li>
+          <li>Friend function: unary=1 arg, binary=2 args</li>
+          <li>Postfix ++ has dummy int parameter</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const map = {oop:0,memory:1,classes:2,constructors:3,inheritance:4,virtual:5,overload:6,templates:7,tutorials:8,pyq:9};
+  btns[map[id]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggle(el) {
+  el.classList.toggle('open');
+  const ans = el.nextElementSibling;
+  ans.classList.toggle('open');
+}
+</script>
+</body>
+</html>
